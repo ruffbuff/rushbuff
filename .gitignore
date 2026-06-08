@@ -1,0 +1,32 @@
+# editors/ai
+.cursor/
+.vscode/
+.claude/
+*.swp
+*~
+
+# node
+node_modules/
+package-lock.json
+
+# env
+.env
+.env.local
+
+# docs
+HELP.md
+RULES.md
+TEST.md
+
+# Rushbuff
+out/
+*.iso
+*.zst
+
+# archiso build
+/work/
+/archiso/work/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,6 @@
+# Rushbuff — idle: lock, then suspend-then-hibernate
+# Requires: swaylock, systemd logind/sleep configured by vm-bootstrap
+
+timeout 300 'swaylock -f'
+timeout 600 'systemctl suspend-then-hibernate'
+before-sleep 'swaylock -f'

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://kando.menu/schema/config.json",
+  "version": 1,
+  "generalSettings": {
+    "locale": "en-US",
+    "theme": "rushbuff-dark"
+  },
+  "menuSettings": {
+    "centerDeadZone": 50,
+    "minParentDistance": 150,
+    "dragThreshold": 15,
+    "fadeInDuration": 150,
+    "fadeOutDuration": 100,
+    "menuTheme": "rushbuff-dark"
+  }
+}

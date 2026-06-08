@@ -1,0 +1,55 @@
+* {
+  border: none;
+  border-radius: 0;
+  font-family: "JetBrains Mono", "Sans", sans-serif;
+  font-size: 13px;
+  min-height: 0;
+}
+
+window#waybar {
+  background: #0a0a0f;
+  color: #e4e4ef;
+  border-bottom: 2px solid #ff6b4a;
+}
+
+#workspaces button {
+  padding: 0 8px;
+  color: #6b6b80;
+  background: transparent;
+}
+
+#workspaces button.active {
+  color: #0a0a0f;
+  background: #ff6b4a;
+}
+
+#workspaces button.empty {
+  color: #2a2a3a;
+}
+
+#clock,
+#battery,
+#network,
+#pulseaudio,
+#bluetooth {
+  padding: 0 10px;
+  color: #e4e4ef;
+}
+
+#battery.charging {
+  color: #4ecdc4;
+}
+
+#battery.warning:not(.charging) {
+  color: #ff6b4a;
+}
+
+#battery.critical:not(.charging) {
+  color: #ff4466;
+}
+
+tooltip {
+  background: #12121a;
+  border: 1px solid #ff6b4a;
+  color: #e4e4ef;
+}

@@ -1,0 +1,186 @@
+#!/usr/bin/env bash
+# Rushbuff — user CLI
+set -euo pipefail
+
+VERSION="0.1.0"
+RUSHBUFF_ETC="/etc/rushbuff/defaults"
+
+config_path() {
+  case "$1" in
+    niri)     echo "$HOME/.config/niri/config.kdl" ;;
+    waybar)   echo "$HOME/.config/waybar/config.json" ;;
+    waybar-css) echo "$HOME/.config/waybar/style.css" ;;
+    kitty)    echo "$HOME/.config/kitty/kitty.conf" ;;
+    mako)     echo "$HOME/.config/mako/config" ;;
+    swayidle) echo "$HOME/.config/swayidle/config" ;;
+    kando)    echo "$HOME/.config/kando/config.json" ;;
+    gtk)      echo "$HOME/.config/gtk-3.0/gtk.css" ;;
+    *) return 1 ;;
+  esac
+}
+
+editor() {
+  if command -v micro >/dev/null 2>&1; then
+    echo micro
+  else
+    echo nano
+  fi
+}
+
+cmd_config_edit() {
+  local name="${1:-}"
+  local path
+  if ! path="$(config_path "$name")"; then
+    echo "Unknown config: $name" >&2
+    echo "Available: niri waybar waybar-css kitty mako swayidle kando gtk" >&2
+    exit 1
+  fi
+  if [[ ! -f "$path" ]]; then
+    echo "Config missing: $path" >&2
+    echo "Run: scripts/apply-configs.sh" >&2
+    exit 1
+  fi
+  "$(editor)" "$path"
+}
+
+cmd_config_list() {
+  printf "%-12s %s\n" "NAME" "PATH"
+  for name in niri waybar waybar-css kitty mako swayidle kando gtk; do
+    printf "%-12s %s\n" "$name" "$(config_path "$name")"
+  done
+}
+
+cmd_doctor() {
+  local ok=0
+
+  echo "Rushbuff doctor v${VERSION}"
+  echo ""
+
+  if command -v niri >/dev/null 2>&1; then
+    if niri validate 2>/dev/null; then
+      echo "[ok]   niri config valid"
+    else
+      echo "[FAIL] niri config invalid — run: niri validate" >&2
+      ok=1
+    fi
+  else
+    echo "[warn] niri not installed"
+  fi
+
+  if [[ -f "$HOME/.config/niri/config.kdl" ]]; then
+    echo "[ok]   niri config present"
+  else
+    echo "[FAIL] missing ~/.config/niri/config.kdl" >&2
+    ok=1
+  fi
+
+  if swapon --show | grep -q .; then
+    echo "[ok]   swap active (required for hibernate)"
+  else
+    echo "[warn] no swap — hibernate will not work"
+  fi
+
+  if systemctl is-enabled NetworkManager &>/dev/null; then
+    echo "[ok]   NetworkManager enabled"
+  else
+    echo "[warn] NetworkManager not enabled"
+  fi
+
+  if command -v kando >/dev/null 2>&1; then
+    echo "[ok]   kando installed"
+  else
+    echo "[warn] kando not installed"
+  fi
+
+  if pgrep -x kando >/dev/null 2>&1; then
+    echo "[ok]   kando running"
+  else
+    echo "[hint] start kando from app menu once to create 'Apps' wheel"
+  fi
+
+  echo ""
+  if [[ "$ok" -eq 0 ]]; then
+    echo "All critical checks passed."
+  else
+    echo "Some checks failed."
+    exit 1
+  fi
+}
+
+cmd_display_detect() {
+  if command -v niri >/dev/null 2>&1 && pgrep -x niri >/dev/null 2>&1; then
+    echo "Connected outputs (from niri):"
+    niri msg outputs 2>/dev/null || true
+  else
+    echo "Start niri first, then run: niri msg outputs"
+    echo "For HiDPI laptops, set scale 2 in ~/.config/niri/config.kdl output block."
+  fi
+}
+
+cmd_pkg_add() {
+  if [[ $# -lt 1 ]]; then
+    echo "Usage: rushbuff pkg add <package>..." >&2
+    exit 1
+  fi
+  if command -v paru >/dev/null 2>&1; then
+    paru -S -- "$@"
+  elif command -v yay >/dev/null 2>&1; then
+    yay -S -- "$@"
+  else
+    sudo pacman -S -- "$@"
+  fi
+}
+
+usage() {
+  cat <<EOF
+Rushbuff v${VERSION}
+
+Usage:
+  rushbuff config edit <name>   Edit config with micro (or nano)
+  rushbuff config list          List config paths
+  rushbuff doctor               Validate setup
+  rushbuff display detect       Show outputs / HiDPI hints
+  rushbuff pkg add <pkg...>     Install packages
+
+Config names: niri waybar waybar-css kitty mako swayidle kando gtk
+EOF
+}
+
+main() {
+  local cmd="${1:-}"
+  shift || true
+
+  case "$cmd" in
+    config)
+      sub="${1:-}"; shift || true
+      case "$sub" in
+        edit) cmd_config_edit "${1:-}" ;;
+        list) cmd_config_list ;;
+        *) usage; exit 1 ;;
+      esac
+      ;;
+    doctor) cmd_doctor ;;
+    display)
+      sub="${1:-}"; shift || true
+      case "$sub" in
+        detect) cmd_display_detect ;;
+        *) usage; exit 1 ;;
+      esac
+      ;;
+    pkg)
+      sub="${1:-}"; shift || true
+      case "$sub" in
+        add) cmd_pkg_add "$@" ;;
+        *) usage; exit 1 ;;
+      esac
+      ;;
+    -h|--help|help|"") usage ;;
+    *)
+      echo "Unknown command: $cmd" >&2
+      usage
+      exit 1
+      ;;
+  esac
+}
+
+main "$@"

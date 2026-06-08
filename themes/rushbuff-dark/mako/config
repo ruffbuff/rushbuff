@@ -1,0 +1,17 @@
+# Rushbuff — mako notifications
+# https://github.com/emersion/mako
+
+default-timeout=5000
+font=Sans 11
+background-color=#12121a
+text-color=#e4e4ef
+border-color=#ff6b4a
+border-size=2
+padding=12
+margin=12
+max-visible=5
+anchor=top-right
+
+[urgency=high]
+border-color=#ff4466
+default-timeout=0
